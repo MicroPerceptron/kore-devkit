@@ -1,18 +1,34 @@
-# Choosing a compiler on Kore
+# Native development with Zig on Kore
 
-Use TCC for C on an image that provides it. Run `tcc -h` for the installed
-options. From the devkit root, `-Iinclude` selects these headers. The compiler
-and system libraries still determine what can link and run.
+Use `zig cc` for C and `zig c++` for hosted C++20. Both drivers use
+Clang, LLVM and LLD. The native toolchain targets x86-64 Kore and
+includes a sysroot with headers, startup objects and libraries.
+You can build C and C++ from your project directory. For [Zig source
+builds](zig.md) you also need Zig's library directory and a writable cache.
 
-## Native Zig, Clang and LLD
+## Check your installation
 
-The examples below assume a separately installed Kore toolchain with
-Zig 0.16.0, Clang and LLD on x86-64-v3. Check `zig version` and `zig help`.
-The native C and C++ drivers use an embedded sysroot. They can run outside
-the compiler folder. [Zig source builds](zig.md) also need the Zig library
-and a writable cache.
+In a Kore terminal, run
 
-In a Kore terminal at the devkit root, build the [atomic test](../examples/atomic.c).
+```sh
+zig version
+zig help
+```
+
+These examples target Zig 0.16.0. Check the help output for `cc`, `c++`
+and `ld.lld`. A version number alone does not identify which driver
+features are present.
+
+This repository ships source only. If `zig` is missing, ask your Kore
+image provider for a matching native toolchain. The compiler needs
+x86-64-v3 with YMM state enabled and a compatible launcher and Libkore.
+If you have a verified Kore compiler file named `zig`, check that the
+command name is free, then run `sys::exec.ctl install zig` in the folder
+containing the file. Repeat the checks above.
+
+## Compile a C program
+
+In a terminal at the devkit root, build the [atomic test](../examples/atomic.c).
 Use a free output and command name.
 
 ```sh
@@ -21,19 +37,41 @@ sys::exec.ctl install atomic-sdk
 atomic-sdk
 ```
 
-Expect `C11 atomics and float limits passed`. The `+heap` prefix lends
-memory to this invocation. Use a console that can grant it. The CPU
-target for generated C and C++ code defaults to baseline x86-64.
-Select `-march=x86-64-v3` only for machines with the required CPU
-features and enabled YMM state.
+Expect `C11 atomics and float limits passed`. Stop if a step fails.
+Check the first diagnostic before retrying so you never install stale output.
 
-Compile one source at a time. Use `-c` to make objects, then link them
-with `zig ld.lld`. For [hosted C++](hosted-cpp.md) add `-lc++` when
-linking separately. See the [two-file walkthrough](spica.md) for both
-explicit arguments and response files. Drivers with response support
-expand nested `@file` arguments relative to the launch directory.
+| Option | When to use it |
+| --- | --- |
+| `+heap` | Lend memory for one command. Type this launch request in a Kore console. |
+| `-O2` | Optimize a normal build. Use `-O0` for a quick iteration or `-Os` or `-Oz` to optimize for size. |
+| `-Iinclude` | Use the headers in this checkout. Check the [runtime exports](availability.md) if the headers are newer than the installed system. |
+| `-march=x86-64-v3` | Enable AVX2 and other v3 features for a compatible target. Generated C and C++ code defaults to baseline x86-64. |
+| `-c` | Produce an object for a later link. Compile one source file per invocation. |
 
-The native driver supports optimization through `-O3`, `-Os` and `-Oz`.
-Its interface excludes arbitrary host linker switches, other targets,
-LTO and the full upstream `zig build` workflow. Inspect diagnostics and
-check the [runtime requirements](availability.md) when changing images.
+Link objects with `zig ld.lld`. For [hosted C++](hosted-cpp.md), add
+`-lc++` when linking separately. The [two-file example](spica.md)
+shows explicit commands and response files. Newer drivers support
+nested `@file` arguments relative to the launch folder.
+
+The native driver supports optimization through `-O3`. The port excludes
+arbitrary host linker switches, other targets, LTO and full upstream
+`zig build` orchestration.
+
+## Build C with TCC
+
+For quick C experiments, low-memory machines or images without Zig,
+use the system TCC if installed. Run `tcc -h` for supported options.
+For the [hello example](../examples/hello.c),
+the compile, install and run sequence is
+
+```sh
+tcc -Iinclude examples/hello.c -o hello-tcc
+sys::exec.ctl install hello-tcc
+hello-tcc
+```
+
+Check compiler-specific features before switching a larger project.
+For example, the atomic test above depends on C11 macros that vary by
+toolchain. For multiple C files, TCC accepts a list of sources in one command.
+The [Spica guide](spica.md) shows an equivalent TCC response file.
+Pip's built-in `cc` shortcut only accepts one C source.

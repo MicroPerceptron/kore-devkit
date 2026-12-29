@@ -50,7 +50,7 @@ no additional linker option. Precompiled objects that expect a separate
 libm must be rebuilt against this header.
 
 ```sh
-tcc -Iinclude examples/parallel.c -o length
++heap zig cc -O2 -Iinclude examples/parallel.c -o length
 sys::exec.ctl install length
 length
 ```

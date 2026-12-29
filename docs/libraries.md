@@ -7,7 +7,7 @@ Kore links them through `libkore.so` without extra linker flags. Check
 [runtime availability](availability.md) on older images.
 
 ```sh
-tcc -Iinclude examples/lookup.c -o lookup-sdk
++heap zig cc -O2 -Iinclude examples/lookup.c -o lookup-sdk
 sys::exec.ctl install lookup-sdk
 lookup-sdk
 ```

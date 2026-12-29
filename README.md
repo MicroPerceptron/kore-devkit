@@ -1,40 +1,53 @@
 # Kore Devkit
 
-Build native C, C++ and Zig programs on Kore. The devkit contains the
-[public API](docs/api.md), [Zig bindings](docs/zig.md), runnable examples,
-offline guides and an optional [Spica skill](SKILL.md).
+Build native programs on Kore with `zig cc` for C, `zig c++` for C++20,
+and [Zig](docs/zig.md) for direct access to the Kore API. This source kit
+includes [headers](docs/api.md), Zig bindings, examples, offline guides
+and a [Spica skill](SKILL.md).
 
 **SDK 0.1.0 · Core ABI 2** · [Compatibility](docs/availability.md) · [Changes](CHANGELOG.md)
 
 ## Run your first program
 
-Put this directory on a Kore machine with TCC. In a terminal at the
-devkit root, compile [hello.c](examples/hello.c), install the resulting
-executable under an unused name and run it.
+Use a writable copy of the devkit on x86-64-v3 Kore. The
+[Kore build of Zig](docs/toolchain.md) is supplied separately.
+Check `zig version` and `zig help` in a Kore terminal.
+
+From the devkit root, review and compile [hello.c](examples/hello.c).
+After a successful build, install the program under an unused name and run it.
 
 ```sh
-tcc -Iinclude examples/hello.c -o hello-sdk
++heap zig cc -O2 -Iinclude examples/hello.c -o hello-sdk
 sys::exec.ctl install hello-sdk
 hello-sdk
 ```
 
-Expect `Hello from Kore,` followed by the number of seconds since boot.
-Installing a command changes what runs under that name. Review the source
-before installing. For subsequent edits, rebuild and reinstall after a
-successful compile.
+Expect `Hello from Kore,` followed by the seconds since boot. The
+`+heap` prefix lends memory for this invocation. The `-Iinclude` flag
+selects the devkit headers. After editing the source, rebuild and reinstall
+the program to run your changes.
 
-If you have [Kore's Zig toolchain](docs/toolchain.md), you can replace
-the first line with `+heap zig cc -Iinclude examples/hello.c -o hello-sdk`.
-The compiler, runtime libraries and OS image are supplied separately.
-The [two-file example](docs/spica.md) shows both compilers, response
-files, and successful and failed symbol lookups.
+If Zig is unavailable or memory is tight, TCC can build this C example.
+Use `tcc -Iinclude examples/hello.c -o hello-sdk` for the first line,
+then install and run as above.
+
+For C++, try [hello.cc](examples/hello.cc) in the same directory.
+
+```sh
++heap zig c++ -O2 -Iinclude examples/hello.cc -o hello-cpp
+sys::exec.ctl install hello-cpp
+hello-cpp
+```
+
+The C++ example also prints the SDK version. Next, [build two C files
+and link them with LLD](docs/spica.md) or [run the Zig SPMD example](docs/zig.md).
 
 ## Explore by task
 
 | Task | Guide | Example |
 | --- | --- | --- |
 | Call the C API from Zig | [Zig modules and allocators](docs/zig.md) | [SPMD and device buffers](examples/sdk.zig) |
-| Write C++ | [Freestanding C++17](docs/cpp.md) or [hosted C++20](docs/hosted-cpp.md) | [Uptime](examples/hello.cc) or [worker thread](examples/native.cc) |
+| Write C++ | [Hosted C++20](docs/hosted-cpp.md) or [freestanding C++17](docs/cpp.md) | [Uptime](examples/hello.cc) or [worker thread](examples/native.cc) |
 | Work with files | [Launch directories](docs/files.md) and [core APIs](docs/core.md) | [List a directory](examples/list.c) |
 | Pass data to another program | [Environment](docs/environment.md) and [spawn](docs/posix.md) | [Environment access](examples/env.c) or [launch a child](examples/spawn.c) |
 | Load a library | [Dynamic loading](docs/libraries.md) | [Resolve an export](examples/lookup.c) |
@@ -57,7 +70,7 @@ fetch -f -o SKILL.md https://raw.githubusercontent.com/MicroPerceptron/kore-devk
 ```
 
 Give Spica a view containing the devkit and your project. Try
-`/skill kore-sdk Explain examples/split and propose a TCC build`.
+`/skill kore-sdk Explain examples/split and propose a build with zig cc and LLD`.
 The [walkthrough](docs/spica.md) explains permissions and verification.
 
 ## Verify on a development host

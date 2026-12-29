@@ -14,7 +14,7 @@ Check [availability](availability.md) with `--environment` first.
 Build [env.c](../examples/env.c) from the SDK directory.
 
 ```sh
-tcc -Iinclude examples/env.c -o env-sdk
++heap zig cc -O2 -Iinclude examples/env.c -o env-sdk
 sys::exec.ctl install env-sdk
 mkdir settings
 env-sdk settings EDITOR vi
