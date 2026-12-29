@@ -7,7 +7,7 @@ That version alone says nothing about which optional libraries are installed.
 
 | Interface | What the system must provide |
 | --- | --- |
-| C library, core, program and thread APIs | Kore TCC start files and C library, including libkore. Use normal TCC linking. |
+| C library, core, program and thread APIs | Use [`zig cc`](toolchain.md) with its embedded startup files and C library, or TCC with the system equivalents. Both require a compatible Libkore runtime. |
 | [Clock readings and thread deadlines](api.md) | Check with `--deadlines` for `time`, `clock_gettime`, `kore_thread_identity`, `kore_thread_handle_identity` and `kore_thread_cond_wait_until`. See [deadline.c](../examples/deadline.c). Older runtimes lack these exports. |
 | [Native Zig](toolchain.md) | Require the program allocation and guarded stack pair with `--native`. Earlier C programs can still use the base runtime. |
 | [File descriptors and directory streams](files.md) | Kore's openat runtime. Plain `open` has been removed. The `+dagfs::` examples also need shell path lending. |

@@ -4,7 +4,7 @@ Use Zig 0.16.0. Import [kore.zig](../bindings/zig/kore.zig) as a module.
 The SDK ships the [ABI declarations](../bindings/zig/abi.zig) as Zig source.
 Using them requires no C translator, host compiler, network or OS checkout.
 They target the same little-endian LP64 platforms as the C headers. The
-[native compiler](toolchain.md) runs on x86-64 v3.
+[native compiler](toolchain.md) runs on x86-64-v3 Kore.
 
 ## Build and run
 

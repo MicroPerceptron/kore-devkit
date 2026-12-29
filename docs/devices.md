@@ -101,7 +101,7 @@ does not request additional privileges. A virtual device descriptor cannot
 be passed to these calls.
 
 ```sh
-tcc -Iinclude examples/accelerators.c -o devices
++heap zig cc -O2 -Iinclude examples/accelerators.c -o devices
 sys::exec.ctl install devices
 devices
 ```

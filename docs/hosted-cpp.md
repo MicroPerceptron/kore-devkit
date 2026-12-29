@@ -1,6 +1,6 @@
 # Hosted C++20 on Kore
 
-Use a [native compiler](toolchain.md) with hosted libc++ support.
+Use [`zig c++`](toolchain.md) with hosted libc++ support.
 In a Kore terminal at the devkit root, build the
 [threaded example](../examples/native.cc).
 
@@ -15,8 +15,15 @@ The example initializes a global vector, sorts it on a worker thread,
 joins the worker and checks teardown. For a broader test build
 [hosted.cc](../examples/hosted.cc) the same way under a different name.
 
-Compile each translation unit with `zig c++ -c` and link the objects
-with `zig ld.lld first.o second.o -lc++ -o demo` for larger projects.
+For larger projects, compile each translation unit separately. Include
+`-lc++` when linking C++ objects directly with LLD.
+
+```sh
++heap zig c++ -O2 -c first.cc -o first.o
++heap zig c++ -O2 -c second.cc -o second.o
++heap zig ld.lld first.o second.o -lc++ -o demo
+```
+
 The driver supplies startup code and links the C++ library statically.
 The target machine provides the matching Libkore runtime.
 

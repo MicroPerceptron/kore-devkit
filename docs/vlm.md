@@ -9,10 +9,10 @@ The API lets a program use the current model. It gives no control over
 model selection or service startup.
 
 ```sh
-tcc -Iinclude examples/ask.c -o ask
++heap zig cc -O2 -Iinclude examples/ask.c -o ask
 sys::exec.ctl install ask +infer-attach +engine-memory
 ask "Name a mammal that lays eggs."
-tcc -Iinclude examples/stream.c -o stream
++heap zig cc -O2 -Iinclude examples/stream.c -o stream
 sys::exec.ctl install stream +infer-attach +engine-memory
 stream "Pick a planet." "How long is its year?"
 ```

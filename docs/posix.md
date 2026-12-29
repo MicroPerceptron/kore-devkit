@@ -10,7 +10,7 @@ On a [spawn-capable image](availability.md), try both commands below after
 installing [run-child](../examples/spawn.c).
 
 ```sh
-tcc -Iinclude examples/spawn.c -o run-child
++heap zig cc -O2 -Iinclude examples/spawn.c -o run-child
 sys::exec.ctl install run-child
 run-child wc README.md
 lend wc -- run-child wc README.md

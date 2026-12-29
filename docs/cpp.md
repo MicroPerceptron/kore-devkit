@@ -5,6 +5,9 @@ same grants, layouts and lifetime rules as a C caller. For the virtual
 accelerator device record, C++ spells the C field `class` as `device_class`.
 Both names refer to the 16-bit field at byte 16.
 
+For a native build on x86-64-v3 Kore, use [`zig c++`](../README.md).
+The steps below cover cross-compiling a freestanding object on another machine.
+
 Compile [hello.cc](../examples/hello.cc) on a development host with Clang
 from the SDK directory. For an x86-64 guest, run
 
@@ -18,14 +21,17 @@ For AArch64 replace the target with `aarch64-unknown-none-elf` and drop
 `-mno-red-zone`. For RV64GC use `riscv64-unknown-none-elf` and replace
 `-mno-red-zone` with `-march=rv64gc -mabi=lp64d`.
 
-Transfer the object to Kore. In its directory, use TCC to link the target
-startup files and the system C library, then install and run the program.
+Transfer the object to a matching Kore system. From its directory on
+x86-64-v3 Kore, use the [native linker](toolchain.md).
 
 ```sh
-tcc hello.o -o hello-cpp
++heap zig ld.lld hello.o -o hello-cpp
 sys::exec.ctl install hello-cpp
 hello-cpp
 ```
+
+For a target with a matching TCC installation, the equivalent link
+command is `tcc hello.o -o hello-cpp`.
 
 The startup code looks up `main` by its unmangled name. In freestanding
 C++, declare it with `extern "C"`. Hosted C++ supplies that linkage

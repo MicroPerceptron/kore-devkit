@@ -9,7 +9,7 @@ descriptor and a `KoreFsHandle` belong to different APIs.
 Build [list.c](../examples/list.c) from the SDK directory.
 
 ```sh
-tcc -Iinclude examples/list.c -o list-sdk
++heap zig cc -O2 -Iinclude examples/list.c -o list-sdk
 sys::exec.ctl install list-sdk
 list-sdk docs
 ```

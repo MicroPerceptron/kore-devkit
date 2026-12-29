@@ -13,7 +13,7 @@ filesystem callbacks. The callback already runs on the host thread.
 ## Read a file
 
 ```sh
-tcc -Iinclude examples/prefix.c -o prefix
++heap zig cc -O2 -Iinclude examples/prefix.c -o prefix
 sys::exec.ctl install prefix
 prefix README.md
 ```
