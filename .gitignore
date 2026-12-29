@@ -1,0 +1,12 @@
+/dist/
+/zig/
+.zig-cache/
+__pycache__/
+*.pyc
+*.o
+*.a
+*.bc
+*.so
+*.wasm
+*.zip
+.DS_Store

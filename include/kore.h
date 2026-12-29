@@ -1,0 +1,1402 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* Kore alpha ABI v2. Capability-owned APIs; scoped worker calls join synchronously. */
+
+#ifndef KORE_H
+#define KORE_H
+
+#pragma once
+
+/* Declarations from libkore (cbindgen 0.29.4). See docs/availability.md. */
+
+#include <stdint.h>
+#include <stddef.h>
+
+/**
+ * Version 2 allows 78 name bytes and uses 88-byte directory entries.
+ * Rebuild version 1 consumers for the new stride.
+ */
+#define KORE_ABI_VERSION 2
+
+#define KORE_FS_HANDLE_CAPACITY 8
+
+#define KORE_FS_BUFFER_CAPACITY 4096
+
+#define KORE_FS_PATH_CAPACITY 512
+
+#define KORE_FS_NAME_CAPACITY 78
+
+#define KORE_FS_ENTRY_CAPACITY 128
+
+#define KORE_FS_READ 1
+
+#define KORE_FS_WRITE 2
+
+#define KORE_FS_MUTATE_NAMESPACE 4
+
+#define KORE_FS_SHARE 8
+
+#define KORE_FS_FILE 0
+
+#define KORE_FS_DIRECTORY 1
+
+#define KORE_OP_START 0
+
+#define KORE_OP_OPEN 1
+
+#define KORE_OP_CREATE 2
+
+#define KORE_OP_READ 3
+
+#define KORE_OP_WRITE 4
+
+#define KORE_OP_STAT 5
+
+#define KORE_OP_RESIZE 6
+
+#define KORE_OP_SYNC 7
+
+#define KORE_OP_CLOSE 8
+
+#define KORE_OP_UNLINK 9
+
+#define KORE_OP_LIST 10
+
+#define KORE_OP_DETACH 11
+
+#define KORE_OP_LINK 12
+
+#define KORE_OP_SLEEP_FOR 13
+
+#define KORE_OP_SLEEP_UNTIL 14
+
+#define KORE_OP_YIELD 15
+
+/**
+ * Minimum alignment of malloc/calloc results on all supported Kore targets.
+ */
+#define KORE_ALLOC_MIN_ALIGNMENT 16
+
+/**
+ * Pass as timeout_ns to wait indefinitely. All other values are relative ns.
+ */
+#define KORE_FUTEX_INFINITE 18446744073709551615ull
+
+/**
+ * Wake argument was null or misaligned; no native wake was attempted.
+ */
+#define KORE_FUTEX_INVALID_ARGUMENT -1
+
+#define KORE_HASH_OK 0
+
+#define KORE_HASH_MISSING 1
+
+#define KORE_HASH_REPLACED 2
+
+#define KORE_HASH_INVALID -1
+
+#define KORE_HASH_NO_MEMORY -2
+
+#define KORE_THREAD_BARRIER_SERIAL_THREAD -1
+
+#define KORE_TASK_CAPACITY 4
+
+#define KORE_TASK_DONE 0
+
+#define KORE_TASK_YIELD 1
+
+#define KORE_TASK_SLEEP_FOR 2
+
+#define KORE_TASK_SLEEP_UNTIL 3
+
+#define KORE_THREAD_OK 0
+
+#define KORE_THREAD_ESRCH 3
+
+#define KORE_THREAD_EAGAIN 11
+
+#define KORE_THREAD_ENOMEM 12
+
+#define KORE_THREAD_EBUSY 16
+
+#define KORE_THREAD_EINVAL 22
+
+#define KORE_THREAD_EDEADLK 35
+
+#define KORE_THREAD_ETIMEDOUT 110
+
+#define KORE_THREAD_ECANCELED 125
+
+#define KORE_THREAD_ENOTSUP 95
+
+#define KORE_THREAD_KEYS_MAX 128
+
+#define KORE_THREAD_DESTRUCTOR_ITERATIONS 4
+
+#define KORE_THREAD_TLS_DESTRUCTORS_MAX 128
+
+#define KORE_THREAD_CANCEL_ENABLE 0
+
+#define KORE_THREAD_CANCEL_DISABLE 1
+
+#define KORE_THREAD_CANCEL_DEFERRED 0
+
+#define KORE_THREAD_CANCEL_ASYNCHRONOUS 1
+
+/**
+ * Submission status is distinct from the later operation's completion status.
+ */
+enum KoreStatus
+#if defined(__cplusplus) || __STDC_VERSION__ >= 202311L
+  : uint32_t
+#endif // defined(__cplusplus) || __STDC_VERSION__ >= 202311L
+ {
+  KORE_STATUS_OK = 0,
+  KORE_STATUS_QUEUED = 1,
+  KORE_STATUS_INVALID_ARGUMENT = 2,
+  KORE_STATUS_BUSY = 3,
+  KORE_STATUS_CAPACITY = 4,
+  KORE_STATUS_STALE_HANDLE = 5,
+  KORE_STATUS_QUARANTINED = 6,
+  KORE_STATUS_REFUSED = 7,
+  /**
+   * The request may have committed. Retire the session; never replay it.
+   */
+  KORE_STATUS_INDETERMINATE = 8,
+  KORE_STATUS_BUFFER_TOO_SMALL = 9,
+};
+#ifndef __cplusplus
+#if __STDC_VERSION__ >= 202311L
+typedef enum KoreStatus KoreStatus;
+#else
+typedef uint32_t KoreStatus;
+#endif // __STDC_VERSION__ >= 202311L
+#endif // __cplusplus
+
+/**
+ * Native wait outcomes, with an additional adapter argument refusal.
+ */
+enum KoreFutexOutcome
+#if defined(__cplusplus) || __STDC_VERSION__ >= 202311L
+  : uint32_t
+#endif // defined(__cplusplus) || __STDC_VERSION__ >= 202311L
+ {
+  /**
+   * The word differed from expected; re-check the caller's condition.
+   */
+  KORE_FUTEX_OUTCOME_RETRY = 0,
+  /**
+   * A wake may be spurious; re-check the caller's condition.
+   */
+  KORE_FUTEX_OUTCOME_WOKEN = 1,
+  KORE_FUTEX_OUTCOME_TIMED_OUT = 2,
+  /**
+   * This native thread cannot park. Do not retry in a busy loop.
+   */
+  KORE_FUTEX_OUTCOME_UNSUPPORTED = 3,
+  KORE_FUTEX_OUTCOME_INVALID_ARGUMENT = 4,
+};
+#ifndef __cplusplus
+#if __STDC_VERSION__ >= 202311L
+typedef enum KoreFutexOutcome KoreFutexOutcome;
+#else
+typedef uint32_t KoreFutexOutcome;
+#endif // __STDC_VERSION__ >= 202311L
+#endif // __cplusplus
+
+enum KoreRandomStatus
+#if defined(__cplusplus) || __STDC_VERSION__ >= 202311L
+  : uint32_t
+#endif // defined(__cplusplus) || __STDC_VERSION__ >= 202311L
+ {
+  KORE_RANDOM_STATUS_OK = 0,
+  KORE_RANDOM_STATUS_INVALID_ARGUMENT = 1,
+  KORE_RANDOM_STATUS_ENTROPY_UNAVAILABLE = 2,
+  KORE_RANDOM_STATUS_INVALID_RANGE = 3,
+  KORE_RANDOM_STATUS_SAMPLING_EXHAUSTED = 4,
+};
+#ifndef __cplusplus
+#if __STDC_VERSION__ >= 202311L
+typedef enum KoreRandomStatus KoreRandomStatus;
+#else
+typedef uint32_t KoreRandomStatus;
+#endif // __STDC_VERSION__ >= 202311L
+#endif // __cplusplus
+
+enum KoreTaskState
+#if defined(__cplusplus) || __STDC_VERSION__ >= 202311L
+  : uint32_t
+#endif // defined(__cplusplus) || __STDC_VERSION__ >= 202311L
+ {
+  KORE_TASK_STATE_PENDING = 0,
+  KORE_TASK_STATE_COMPLETE = 1,
+  KORE_TASK_STATE_CANCELLED = 2,
+  KORE_TASK_STATE_INVALID_ACTION = 3,
+  KORE_TASK_STATE_STALE = 4,
+};
+#ifndef __cplusplus
+#if __STDC_VERSION__ >= 202311L
+typedef enum KoreTaskState KoreTaskState;
+#else
+typedef uint32_t KoreTaskState;
+#endif // __STDC_VERSION__ >= 202311L
+#endif // __cplusplus
+
+/**
+ * Clock-domain errors preserve the native distinction; no zero-time fallback.
+ */
+enum KoreClockError
+#if defined(__cplusplus) || __STDC_VERSION__ >= 202311L
+  : uint32_t
+#endif // defined(__cplusplus) || __STDC_VERSION__ >= 202311L
+ {
+  KORE_CLOCK_ERROR_NONE = 0,
+  KORE_CLOCK_ERROR_UNSUPPORTED = 1,
+  KORE_CLOCK_ERROR_UNCONFIGURED = 2,
+  KORE_CLOCK_ERROR_UNCALIBRATED = 3,
+  KORE_CLOCK_ERROR_WRONG_CPU = 4,
+  KORE_CLOCK_ERROR_CONTROLLER_UNAVAILABLE = 5,
+  KORE_CLOCK_ERROR_OUT_OF_RANGE = 6,
+};
+#ifndef __cplusplus
+#if __STDC_VERSION__ >= 202311L
+typedef enum KoreClockError KoreClockError;
+#else
+typedef uint32_t KoreClockError;
+#endif // __STDC_VERSION__ >= 202311L
+#endif // __cplusplus
+
+/**
+ * Versioned foreign error vocabulary, independent of Rust enum layout.
+ */
+enum KoreFsError
+#if defined(__cplusplus) || __STDC_VERSION__ >= 202311L
+  : uint32_t
+#endif // defined(__cplusplus) || __STDC_VERSION__ >= 202311L
+ {
+  KORE_FS_ERROR_NONE = 0,
+  KORE_FS_ERROR_NOT_FOUND = 1,
+  KORE_FS_ERROR_ALREADY_EXISTS = 2,
+  KORE_FS_ERROR_NOT_DIRECTORY = 3,
+  KORE_FS_ERROR_IS_DIRECTORY = 4,
+  KORE_FS_ERROR_INVALID_NAME = 5,
+  KORE_FS_ERROR_INVALID_HANDLE = 6,
+  KORE_FS_ERROR_ACCESS_DENIED = 7,
+  KORE_FS_ERROR_ACCESS_LOST = 8,
+  KORE_FS_ERROR_CONFLICT = 9,
+  KORE_FS_ERROR_CYCLE = 10,
+  KORE_FS_ERROR_NOT_EMPTY = 11,
+  KORE_FS_ERROR_OUT_OF_OBJECTS = 12,
+  KORE_FS_ERROR_OUT_OF_EDGES = 13,
+  KORE_FS_ERROR_OUT_OF_HANDLES = 14,
+  KORE_FS_ERROR_OUT_OF_STORAGE = 15,
+  KORE_FS_ERROR_OUT_OF_PLACEMENTS = 16,
+  KORE_FS_ERROR_OUT_OF_VERSION_LEASES = 17,
+  KORE_FS_ERROR_OUT_OF_INDEX_SLOTS = 18,
+  KORE_FS_ERROR_RANGE = 19,
+  KORE_FS_ERROR_BUDGET_EXCEEDED = 20,
+  KORE_FS_ERROR_INDEX_INCOMPLETE = 21,
+  KORE_FS_ERROR_UNSUPPORTED = 22,
+  KORE_FS_ERROR_NO_WINDOW = 23,
+  KORE_FS_ERROR_BUSY = 24,
+  KORE_FS_ERROR_PROVIDER_FAILURE = 25,
+  KORE_FS_ERROR_UNKNOWN = 255,
+};
+#ifndef __cplusplus
+#if __STDC_VERSION__ >= 202311L
+typedef enum KoreFsError KoreFsError;
+#else
+typedef uint32_t KoreFsError;
+#endif // __STDC_VERSION__ >= 202311L
+#endif // __cplusplus
+
+/**
+ * Provider failures retain their native diagnostic class.
+ */
+enum KoreProviderError
+#if defined(__cplusplus) || __STDC_VERSION__ >= 202311L
+  : uint32_t
+#endif // defined(__cplusplus) || __STDC_VERSION__ >= 202311L
+ {
+  KORE_PROVIDER_ERROR_NONE = 0,
+  KORE_PROVIDER_ERROR_EXHAUSTED = 1,
+  KORE_PROVIDER_ERROR_PLACEMENTS_FULL = 2,
+  KORE_PROVIDER_ERROR_UNKNOWN_KEY = 3,
+  KORE_PROVIDER_ERROR_RANGE = 4,
+  KORE_PROVIDER_ERROR_TOO_LARGE = 5,
+  KORE_PROVIDER_ERROR_MEDIA = 6,
+  KORE_PROVIDER_ERROR_TRANSPORT = 7,
+  KORE_PROVIDER_ERROR_INTEGRITY = 8,
+  KORE_PROVIDER_ERROR_CANCELLED = 9,
+  KORE_PROVIDER_ERROR_REVOKED = 10,
+  KORE_PROVIDER_ERROR_LOST = 11,
+  KORE_PROVIDER_ERROR_DRAINING = 12,
+  KORE_PROVIDER_ERROR_READ_ONLY = 13,
+  KORE_PROVIDER_ERROR_BACKPRESSURE = 14,
+  KORE_PROVIDER_ERROR_TIMEOUT = 15,
+  /**
+   * A DMA window an earlier client lent has not retired from the device and
+   * the requester-wide retirement failed: no new client window until a retry
+   * succeeds. Existing lanes keep serving.
+   */
+  KORE_PROVIDER_ERROR_RETIRING = 16,
+};
+#ifndef __cplusplus
+#if __STDC_VERSION__ >= 202311L
+typedef enum KoreProviderError KoreProviderError;
+#else
+typedef uint32_t KoreProviderError;
+#endif // __STDC_VERSION__ >= 202311L
+#endif // __cplusplus
+
+/**
+ * Opaque callback-local access. Its representation is not a foreign ABI.
+ * Only Session creates it from an actual attached native filesystem owner.
+ */
+typedef struct KoreFsContext KoreFsContext;
+
+/**
+ * Opaque, uniquely owned table. Never construct, copy, or inspect its layout.
+ */
+typedef struct KoreHashTable KoreHashTable;
+
+/**
+ * Rust-owned optional generator for repeated foreign draws. Never copy its
+ * bytes or share it concurrently. The free functions need no owner argument.
+ */
+typedef struct KoreRandom KoreRandom;
+
+/**
+ * Single-owner handle. Use only on its founding thread, outside executor
+ * callbacks. Do not copy, call concurrently, or use after successful destroy.
+ */
+typedef struct KoreSpmdRegion KoreSpmdRegion;
+
+/**
+ * An embedding host supplies this batch and admits the prepared jobs.
+ * Destroying an unadmitted batch cancels its jobs.
+ * The foreign handles remain queryable until explicitly released.
+ */
+typedef struct KoreTaskBatch KoreTaskBatch;
+
+/**
+ * Opaque join handle. Transfer between native workers; do not copy ownership.
+ * Successful join/detach consumes it. Concurrent operations on the same handle
+ * or use after consumption are invalid, including through a copied pointer.
+ */
+typedef struct KoreThread KoreThread;
+
+/**
+ * Reserved attributes. Only a null attributes pointer is currently supported.
+ */
+typedef struct KoreThreadAttr KoreThreadAttr;
+
+/**
+ * Scoped generational name. Copying its bits does not duplicate native ownership.
+ */
+typedef struct KoreFsHandle {
+  uint64_t owner;
+  uint32_t slot;
+  uint32_t generation;
+} KoreFsHandle;
+
+typedef struct KoreFsEntry {
+  uint8_t name[KORE_FS_NAME_CAPACITY];
+  uint32_t name_length;
+  uint32_t kind;
+} KoreFsEntry;
+
+/**
+ * Allocation callbacks must obey Rust's `core::alloc::Allocator` contract. Their context
+ * must remain live until table destruction; allocation returns null on OOM.
+ * Allocate receives (context, size, alignment) and returns disjoint storage
+ * valid for that layout. Deallocate receives the same pointer and layout.
+ * Callbacks may not unwind or reenter the table. Changing an application-wide
+ * default must not invalidate callbacks or allocations retained by a live table.
+ */
+typedef struct KoreHashAllocator {
+  void *context;
+  void *(*allocate)(void*, size_t, size_t);
+  void (*deallocate)(void*, void*, size_t, size_t);
+} KoreHashAllocator;
+
+/**
+ * Return nonzero when an existing entry equals the caller's query.
+ */
+typedef int32_t (*KoreHashEqual)(const void*, const void*, void*);
+
+/**
+ * Return nonzero to continue visiting; zero stops traversal.
+ */
+typedef int32_t (*KoreHashVisit)(void*, void*);
+
+/**
+ * Backing in bytes. The launch lease is included in the totals.
+ * Claimed backing includes unused space in mapped granules. Freeing an
+ * object lets the allocator reuse it without returning backing.
+ */
+typedef struct KoreHeapBudget {
+  uint64_t capacity_bytes;
+  uint64_t used_bytes;
+  uint64_t remaining_bytes;
+  uint64_t launch_bytes;
+  uint64_t launch_remaining_bytes;
+} KoreHeapBudget;
+
+/**
+ * Called on native worker threads. Its range is a disjoint partition of the
+ * requested tile span, not a worker identifier or a CPU number.
+ */
+typedef void (*KoreSpmdStep)(void*, uint32_t, uint32_t);
+
+typedef struct KoreDispatch {
+  uint32_t workers;
+  uint32_t tiles;
+} KoreDispatch;
+
+typedef uint64_t (*KoreSpmdMap)(void*, uint32_t);
+
+typedef uint64_t (*KoreSpmdCombine)(uint64_t, uint64_t);
+
+typedef void (*KoreThreadStep)(void*);
+
+/**
+ * Process-private condition variable. Zero initializes an idle condition.
+ */
+typedef struct KoreThreadCond {
+  uint32_t sequence;
+} KoreThreadCond;
+
+/**
+ * Nonrecursive process-private mutex. Zero initializes an unlocked mutex.
+ */
+typedef struct KoreThreadMutex {
+  uint32_t state;
+} KoreThreadMutex;
+
+/**
+ * Private native barrier. Do not copy or access its storage.
+ */
+typedef struct KoreThreadBarrier {
+  void *inner;
+} KoreThreadBarrier;
+
+/**
+ * Reader-preferred process-private lock. Zero initializes an unlocked lock.
+ */
+typedef struct KoreThreadRwlock {
+  uint32_t state;
+} KoreThreadRwlock;
+
+typedef struct KoreTaskAction {
+  uint32_t operation;
+  uint32_t reserved;
+  uint64_t nanoseconds;
+} KoreTaskAction;
+
+/**
+ * Return an action, then relinquish control to the native executor. The callback
+ * receives no waker pointer or borrowed Rust future. It must return promptly.
+ */
+typedef struct KoreTaskAction (*KoreTaskStep)(void*);
+
+typedef struct KoreTaskHandle {
+  uint64_t generation;
+  uint32_t slot;
+  uint32_t reserved;
+} KoreTaskHandle;
+
+typedef void *(*KoreThreadStart)(void*);
+
+typedef uint64_t KoreThreadKey;
+
+typedef void (*KoreThreadDestructor)(void*);
+
+/**
+ * Caller-owned cleanup node. Fields are private implementation state: initialize
+ * through cleanup_push, keep at a stable address, and pop in LIFO order.
+ */
+typedef struct KoreThreadCleanup {
+  struct KoreThreadCleanup *previous;
+  KoreThreadDestructor call;
+  void *argument;
+} KoreThreadCleanup;
+
+typedef struct KoreClockReading {
+  uint64_t nanoseconds;
+  KoreClockError error;
+  uint32_t reserved;
+} KoreClockReading;
+
+typedef struct KoreFsCompletion {
+  uint32_t abi_version;
+  uint32_t operation;
+  KoreStatus status;
+  KoreFsError error;
+  struct KoreFsHandle handle;
+  /**
+   * Confirmed bytes for reads/writes; entry count for list.
+   */
+  uint64_t count;
+  uint64_t length;
+  uint64_t revision;
+  /**
+   * Correlation data only, never authority.
+   */
+  uint64_t stable_object;
+  uint32_t kind;
+  uint32_t next_cursor;
+  uint32_t has_next;
+  KoreProviderError provider_error;
+} KoreFsCompletion;
+
+/**
+ * Called only on the native task, outside any outstanding filesystem request.
+ * Queue one operation and return; queue none to finish and close owned views.
+ * Context, completion and user pointers must not escape the callback or be
+ * accessed concurrently. Do not unwind/longjmp across this boundary.
+ */
+typedef void (*KoreFsStep)(struct KoreFsContext*, const struct KoreFsCompletion*, void*);
+
+#ifdef __cplusplus
+extern "C" {
+#endif // __cplusplus
+
+/**
+ * Open a path within this task's endowed namespace; empty path means its root.
+ * # Safety
+ * ctx is the live exclusive callback context; path names length readable bytes disjoint from ctx.
+ */
+KoreStatus kore_fs_open(struct KoreFsContext *ctx,
+                        const uint8_t *path,
+                        size_t length,
+                        uint32_t rights);
+
+/**
+ * Create a file or directory beneath an owned directory view.
+ * # Safety
+ * ctx is the live exclusive callback context; name names length readable bytes disjoint from ctx.
+ */
+KoreStatus kore_fs_create(struct KoreFsContext *ctx,
+                          struct KoreFsHandle parent,
+                          const uint8_t *name,
+                          size_t length,
+                          uint32_t kind);
+
+/**
+ * Read one bounded transfer; retrieve acknowledged bytes in the next callback.
+ * # Safety
+ * ctx is the live exclusive callback context.
+ */
+KoreStatus kore_fs_read(struct KoreFsContext *ctx,
+                        struct KoreFsHandle handle,
+                        uint64_t offset,
+                        size_t length);
+
+/**
+ * Copy and queue one bounded write. Does not truncate, sync, or retry.
+ * # Safety
+ * ctx is the live exclusive callback context; data names length readable bytes disjoint from ctx.
+ */
+KoreStatus kore_fs_write(struct KoreFsContext *ctx,
+                         struct KoreFsHandle handle,
+                         uint64_t offset,
+                         const uint8_t *data,
+                         size_t length);
+
+/**
+ * Copy a completed read. Too-small output is refused without a partial copy.
+ * # Safety
+ * ctx is the live exclusive callback context; dst names capacity writable bytes
+ * disjoint from the context. No buffer is retained after this call.
+ */
+KoreStatus kore_fs_read_data(struct KoreFsContext *ctx, uint8_t *dst, size_t capacity);
+
+/**
+ * Refresh metadata from the service.
+ * # Safety
+ * ctx is the live exclusive callback context.
+ */
+KoreStatus kore_fs_stat(struct KoreFsContext *ctx, struct KoreFsHandle handle);
+
+/**
+ * Explicitly set the file length.
+ * # Safety
+ * ctx is the live exclusive callback context.
+ */
+KoreStatus kore_fs_resize(struct KoreFsContext *ctx, struct KoreFsHandle handle, uint64_t length);
+
+/**
+ * Request the native sync operation.
+ * # Safety
+ * ctx is the live exclusive callback context.
+ */
+KoreStatus kore_fs_sync(struct KoreFsContext *ctx, struct KoreFsHandle handle);
+
+/**
+ * Close only invalidates the foreign handle after the native acknowledgement.
+ * # Safety
+ * ctx is the live exclusive callback context.
+ */
+KoreStatus kore_fs_close(struct KoreFsContext *ctx, struct KoreFsHandle handle);
+
+/**
+ * List a native page; inspect each entry before queuing the next operation.
+ * # Safety
+ * ctx is the live exclusive callback context.
+ */
+KoreStatus kore_fs_list(struct KoreFsContext *ctx, struct KoreFsHandle handle, uint32_t cursor);
+
+/**
+ * Remove an edge using native compatibility unlink semantics.
+ * # Safety
+ * ctx is the live exclusive callback context; name names length readable bytes disjoint from ctx.
+ */
+KoreStatus kore_fs_unlink(struct KoreFsContext *ctx,
+                          struct KoreFsHandle parent,
+                          const uint8_t *name,
+                          size_t length);
+
+/**
+ * Detach a native DAG edge, including a nonempty directory. Other routes survive.
+ * # Safety
+ * ctx is the live exclusive callback context; name names length readable bytes
+ * disjoint from ctx.
+ */
+KoreStatus kore_dag_detach(struct KoreFsContext *ctx,
+                           struct KoreFsHandle parent,
+                           const uint8_t *name,
+                           size_t length);
+
+/**
+ * Project another native name for an owned child; never copies file bytes.
+ * # Safety
+ * ctx is the live exclusive callback context; name names length readable bytes
+ * disjoint from ctx.
+ */
+KoreStatus kore_dag_link(struct KoreFsContext *ctx,
+                         struct KoreFsHandle parent,
+                         const uint8_t *name,
+                         size_t length,
+                         struct KoreFsHandle child);
+
+/**
+ * Copy an entry from the last successfully completed list page.
+ * # Safety
+ * ctx is the live exclusive callback context; out is aligned writable storage
+ * disjoint from ctx and remains valid for this call.
+ */
+KoreStatus kore_fs_entry(struct KoreFsContext *ctx, uint32_t index, struct KoreFsEntry *out);
+
+/**
+ * Allocate size bytes using the application's installed global allocator.
+ * Returns null on allocation/layout failure. Zero size requests allocate a
+ * unique freeable block when successful. No allocator is installed by libkore.
+ */
+void *kore_alloc_malloc(size_t size);
+
+/**
+ * Allocate count * size zeroed bytes. Multiplication overflow returns null.
+ * Zero size follows kore_alloc_malloc. This API does not set errno.
+ */
+void *kore_alloc_calloc(size_t count, size_t size);
+
+/**
+ * Allocate size bytes aligned to a nonzero power of two. Size need not be an
+ * alignment multiple. Null means invalid layout or allocation failure.
+ * Free with kore_alloc_free. Reallocation preserves the alignment.
+ */
+void *kore_alloc_aligned(size_t size, size_t alignment);
+
+/**
+ * Resize an allocation, preserving min(old size, new size) bytes and alignment.
+ * Null input behaves as malloc. Non-null input with zero size is freed and
+ * returns null. Other failures leave the original allocation live and intact.
+ * # Safety
+ * Non-null data is a live, exclusively owned pointer from kore_alloc_*.
+ * Never pass a Rust allocation, another allocator's pointer, or an interior
+ * pointer. The installed allocator must remain compatible for its lifetime.
+ */
+void *kore_alloc_realloc(void *data, size_t size);
+
+/**
+ * Release a kore_alloc_* allocation. Null is a no-op.
+ * # Safety
+ * Same allocation provenance as kore_alloc_realloc. Release exactly once;
+ * callers must stop accessing the allocation before it is freed.
+ */
+void kore_alloc_free(void *data);
+
+/**
+ * Callback adapter using the application's installed global allocator.
+ * Borrows no context. Explicit table allocators can still be supplied.
+ */
+struct KoreHashAllocator kore_alloc_hash_allocator(void);
+
+/**
+ * Whether the current native thread can wait (1=yes, 0=no).
+ */
+uint32_t kore_futex_available(void);
+
+/**
+ * Block this native thread only while word equals expected. timeout_ns is
+ * relative; KORE_FUTEX_INFINITE means unbounded. Always re-check the condition
+ * after Retry/Woken; Unsupported is a permanent refusal for this context.
+ * Process-local only. Do not call from executor callbacks.
+ * # Safety
+ * ptr is null, misaligned, or points to a live writable 32-bit word aligned
+ * to at least 4 bytes. Valid storage must stay at the same address throughout
+ * all waits/wakes. All concurrent accesses must be compatible 32-bit atomic
+ * operations (C atomic builtins or Zig atomics); never mix ordinary accesses
+ * or differently sized atomics. Managed-thread waits are cancellation points:
+ * they may exit without stack unwinding, as specified by kore_thread_testcancel.
+ * Publish the condition with a sequentially consistent atomic store BEFORE waking.
+ * No address-space sharing is implied.
+ */
+KoreFutexOutcome kore_futex_wait(uint32_t *ptr, uint32_t expected, uint64_t timeout_ns);
+
+/**
+ * Wake one waiter. Returns 1 if a direct or relay notice was posted, 0 if no
+ * waiter was reached, or KORE_FUTEX_INVALID_ARGUMENT. Zero does not prove no
+ * waiter exists; one does not prove a condition is satisfied. Not a fair queue.
+ * # Safety
+ * Same atomic storage/lifetime and store-before-wake contract as kore_futex_wait.
+ */
+int32_t kore_futex_wake(uint32_t *ptr);
+
+/**
+ * Wake all registered waiters. Returns posted-notice count, including at most
+ * one relay notice, or KORE_FUTEX_INVALID_ARGUMENT. The count is telemetry,
+ * not a count of resumed threads or a synchronization guarantee.
+ * # Safety
+ * Same atomic storage/lifetime and store-before-wake contract as kore_futex_wait.
+ */
+int32_t kore_futex_wake_all(uint32_t *ptr);
+
+/**
+ * Create a table, returning null for invalid callbacks or allocation failure.
+ * # Safety
+ * Callbacks obey KoreHashAllocator and never unwind; their context outlives the table.
+ */
+struct KoreHashTable *kore_hash_table_create(struct KoreHashAllocator allocator, size_t capacity);
+
+/**
+ * Destroy table storage, leaving all entries owned by the caller. Null is OK.
+ * # Safety
+ * Non-null table is live, uniquely owned, and is destroyed exactly once.
+ */
+void kore_hash_table_destroy(struct KoreHashTable *table);
+
+/**
+ * Return the entry count (zero for null).
+ * # Safety
+ * Non-null table is live and not concurrently mutated.
+ */
+size_t kore_hash_table_len(const struct KoreHashTable *table);
+
+/**
+ * Reserve additional entries, preserving contents on failure.
+ * # Safety
+ * Non-null table is live and exclusively borrowed for this call.
+ */
+int32_t kore_hash_table_reserve(struct KoreHashTable *table, size_t additional);
+
+/**
+ * Insert or replace an equal entry; return the replaced pointer through old.
+ * # Safety
+ * KoreHashTable is live/exclusive; entry stays live and its key/hash immutable until
+ * removed. KoreHashEqual never mutates/reenters this table or unwinds; equal keys have
+ * equal hashes. Old is writable, aligned and disjoint from table/entry storage.
+ */
+int32_t kore_hash_table_insert(struct KoreHashTable *table,
+                               uint64_t hash,
+                               void *entry,
+                               KoreHashEqual equal,
+                               void *context,
+                               void **old);
+
+/**
+ * Find an entry, returning MISSING and a null output when absent.
+ * # Safety
+ * KoreHashTable is live/not concurrently mutated; query/context satisfy the equality
+ * callback, which never mutates/reenters this table or unwinds. Out is writable,
+ * aligned and disjoint from table and callback input storage.
+ */
+int32_t kore_hash_table_find(const struct KoreHashTable *table,
+                             uint64_t hash,
+                             const void *query,
+                             KoreHashEqual equal,
+                             void *context,
+                             void **out);
+
+/**
+ * Remove an entry and return its caller-owned pointer.
+ * # Safety
+ * Same contract as find, with exclusive access to the table.
+ */
+int32_t kore_hash_table_remove(struct KoreHashTable *table,
+                               uint64_t hash,
+                               const void *query,
+                               KoreHashEqual equal,
+                               void *context,
+                               void **out);
+
+/**
+ * Remove all entries without destroying them or releasing table capacity.
+ * # Safety
+ * Non-null table is live and exclusively borrowed.
+ */
+void kore_hash_table_clear(struct KoreHashTable *table);
+
+/**
+ * KoreHashVisit entries in unspecified order, stopping if visit returns zero.
+ * # Safety
+ * KoreHashTable is live/not concurrently mutated. KoreHashVisit/context remain valid and
+ * never mutate/reenter this table or unwind.
+ */
+int32_t kore_hash_table_visit(const struct KoreHashTable *table,
+                              KoreHashVisit visit,
+                              void *context);
+
+/**
+ * Create a caller-owned table using the application's installed global heap.
+ * Entries remain caller-owned. Null indicates capacity/allocation failure.
+ * Destroy with kore_hash_table_destroy; the installed allocator must remain
+ * compatible with all allocations made during this table's lifetime.
+ */
+struct KoreHashTable *kore_hash_table_create_default(size_t capacity);
+
+/**
+ * Snapshot the caller's launch and adopted heap supplies. Remaining backing
+ * may be fragmented or claimed concurrently. It excludes window-only leases
+ * and additional MM quota. Check the actual allocation for failure.
+ * Returns INVALID_ARGUMENT for null or REFUSED without a stable reading.
+ * Only OK writes the output.
+ *
+ * # Safety
+ * A non-null output must be aligned, writable and exclusively accessible.
+ */
+KoreStatus kore_memory_heap_budget(struct KoreHeapBudget *out);
+
+/**
+ * Read only the original launch lease size, even if a full snapshot is
+ * unavailable. Returns INVALID_ARGUMENT for null or REFUSED without a
+ * readable lease. Only OK writes the output.
+ *
+ * # Safety
+ * A non-null output must be aligned, writable and exclusively accessible.
+ */
+KoreStatus kore_memory_launch_heap_bytes(uint64_t *out);
+
+/**
+ * Run a joined SPMD region through the existing native founding and width policy.
+ * Refused means no callback was launched. A post-launch join refusal retains
+ * the borrowed frame in the native owner; it never returns for serial replay.
+ * This blocks the calling thread: use a worker, not an executor callback.
+ * # Safety
+ * step and user remain valid until return; calls may run concurrently over
+ * disjoint tile ranges. Shared data must be synchronized. No unwind/longjmp,
+ * nested native dispatch, or retained user pointers. out is writable, aligned
+ * and disjoint from user storage. No per-worker capabilities are added.
+ */
+KoreStatus kore_spmd_dispatch(uint32_t tiles,
+                              KoreSpmdStep step,
+                              void *user,
+                              struct KoreDispatch *out);
+
+/**
+ * Request a specific worker width, clamped to available slots and tiles.
+ * # Safety
+ * Same callback, synchronization and output rules as kore_spmd_dispatch.
+ */
+KoreStatus kore_spmd_dispatch_at(uint32_t width,
+                                 uint32_t tiles,
+                                 KoreSpmdStep step,
+                                 void *user,
+                                 struct KoreDispatch *out);
+
+/**
+ * Suggested worker count for the caller's launch. Zero if unavailable.
+ */
+uint32_t kore_spmd_width(void);
+
+/**
+ * Map tiles to 64-bit values and fold using an associative operation with
+ * the supplied two-sided identity. An empty input yields identity.
+ * # Safety
+ * Callbacks must be thread-safe, return normally and never nest dispatch.
+ * Keep user live until return and out writable and disjoint. No concurrent
+ * native Rust reductions in the same process.
+ */
+KoreStatus kore_spmd_reduce(uint32_t tiles,
+                            uint64_t identity,
+                            KoreSpmdMap map,
+                            KoreSpmdCombine combine,
+                            void *user,
+                            uint64_t *out);
+
+/**
+ * Request a nonzero worker width for a joined reduction.
+ * # Safety
+ * Same requirements as kore_spmd_reduce.
+ */
+KoreStatus kore_spmd_reduce_at(uint32_t width,
+                               uint32_t tiles,
+                               uint64_t identity,
+                               KoreSpmdMap map,
+                               KoreSpmdCombine combine,
+                               void *user,
+                               uint64_t *out);
+
+/**
+ * Execute one callback on a native worker and join it before returning.
+ * No detached owner, native ticket fabrication, or callback lifetime extension.
+ * # Safety
+ * step/user are valid on the worker until return, with no unwind/longjmp or
+ * retained pointers. The caller must not concurrently access unsynchronized
+ * user storage. This blocks; do not call from a native executor callback.
+ */
+KoreStatus kore_thread_run(KoreThreadStep step, void *user);
+
+/**
+ * Found one parkable gang of width workers. One live C region per process.
+ * # Safety
+ * out is writable for one handle. Only the founder may use that handle.
+ */
+KoreStatus kore_spmd_region_create(uint32_t width, struct KoreSpmdRegion **out);
+
+/**
+ * Queue one job on active workers (1 through min(width, tiles)).
+ * Queued starts the borrow. Busy leaves the previous job untouched.
+ * # Safety
+ * Use a live exclusive handle. Keep callback and user valid through a
+ * successful poll or wait. Synchronize shared writes. No unwind, longjmp,
+ * nested dispatch or region operations from a worker.
+ */
+KoreStatus kore_spmd_region_submit(struct KoreSpmdRegion *handle,
+                                   uint32_t active,
+                                   uint32_t tiles,
+                                   KoreSpmdStep step,
+                                   void *user);
+
+/**
+ * Busy while running. Ok consumes completion and ends the borrow.
+ * # Safety
+ * Use the exclusive live handle with a submitted job. Only Ok releases user.
+ */
+KoreStatus kore_spmd_region_poll(struct KoreSpmdRegion *handle);
+
+/**
+ * Block for and consume one completion.
+ * # Safety
+ * Same requirements as kore_spmd_region_poll.
+ */
+KoreStatus kore_spmd_region_wait(struct KoreSpmdRegion *handle);
+
+/**
+ * Join the idle gang. Busy if the last completion has not been consumed.
+ * # Safety
+ * Use the exclusive live handle. Success invalidates it and all copies.
+ */
+KoreStatus kore_spmd_region_destroy(struct KoreSpmdRegion *handle);
+
+/**
+ * Automatically seed and fill the whole buffer. Any failure leaves it unchanged.
+ * # Safety
+ * dst is null for zero length, or names length writable bytes.
+ */
+KoreRandomStatus kore_random_fill(uint8_t *dst, size_t length);
+
+/**
+ * Reuse a private, automatically seeded generator for repeated fills.
+ * # Safety
+ * rng is a live exclusive Rust-founded generator; dst names length writable
+ * bytes disjoint from rng (or is null for zero length).
+ */
+KoreRandomStatus kore_random_fill_from(struct KoreRandom *rng, uint8_t *dst, size_t length);
+
+/**
+ * A uniformly distributed u64. Failure leaves out unchanged.
+ * # Safety
+ * out is aligned writable storage for one u64.
+ */
+KoreRandomStatus kore_random_u64(uint64_t *out);
+
+/**
+ * A uniformly distributed value in [start, end). Failure leaves out unchanged.
+ * # Safety
+ * out is aligned writable storage for one u64.
+ */
+KoreRandomStatus kore_random_range(uint64_t start, uint64_t end, uint64_t *out);
+
+/**
+ * Release the locked mutex, wait, then reacquire it before cancellation
+ * cleanup or return. Always recheck the predicate. Spurious wakes are legal.
+ * # Safety
+ * Live initialized objects at stable, distinct addresses. The caller owns
+ * the mutex. Follow kore_thread_testcancel's cleanup and no-unwind rules.
+ */
+int32_t kore_thread_cond_wait(struct KoreThreadCond *cond, struct KoreThreadMutex *mutex);
+
+/**
+ * Wait until signalled or until an absolute kore_time_uptime deadline in
+ * nanoseconds. Returns KORE_THREAD_ETIMEDOUT on expiry. Always recheck the
+ * predicate under the reacquired mutex, including after timeout.
+ * # Safety
+ * Same ownership, lifetime and cancellation contract as kore_thread_cond_wait.
+ */
+int32_t kore_thread_cond_wait_until(struct KoreThreadCond *cond,
+                                    struct KoreThreadMutex *mutex,
+                                    uint64_t deadline_ns);
+
+/**
+ * Initialize a reusable barrier for exactly count participants per phase.
+ * # Safety
+ * out is exclusive uninitialized storage. Only null attributes are supported.
+ */
+int32_t kore_thread_barrier_init(struct KoreThreadBarrier *out, const void *attr, uint32_t count);
+
+/**
+ * Exactly one participant receives KORE_THREAD_BARRIER_SERIAL_THREAD.
+ * # Safety
+ * A live, stationary barrier with exactly count concurrent participants.
+ */
+int32_t kore_thread_barrier_wait(struct KoreThreadBarrier *p);
+
+/**
+ * Retire a barrier after every participant has left.
+ * # Safety
+ * Exclusive ownership of a live initialized barrier with no users.
+ */
+int32_t kore_thread_barrier_destroy(struct KoreThreadBarrier *p);
+
+/**
+ * Initialize with default (null) attributes.
+ * # Safety
+ * Supply exclusive storage with no current users.
+ */
+int32_t kore_thread_mutex_init(struct KoreThreadMutex *p, const void *attr);
+
+/**
+ * # Safety
+ * Exclusive initialized object with no users or waiters.
+ */
+int32_t kore_thread_mutex_destroy(struct KoreThreadMutex *p);
+
+/**
+ * # Safety
+ * Live initialized object at a stable address.
+ */
+int32_t kore_thread_mutex_lock(struct KoreThreadMutex *p);
+
+/**
+ * # Safety
+ * Live initialized object at a stable address.
+ */
+int32_t kore_thread_mutex_trylock(struct KoreThreadMutex *p);
+
+/**
+ * # Safety
+ * Live initialized object at a stable address. Caller owns the lock.
+ */
+int32_t kore_thread_mutex_unlock(struct KoreThreadMutex *p);
+
+/**
+ * Initialize with default (null) attributes.
+ * # Safety
+ * Supply exclusive storage with no current users.
+ */
+int32_t kore_thread_cond_init(struct KoreThreadCond *p, const void *attr);
+
+/**
+ * # Safety
+ * Exclusive initialized object with no users or waiters.
+ */
+int32_t kore_thread_cond_destroy(struct KoreThreadCond *p);
+
+/**
+ * # Safety
+ * Live initialized object at a stable address.
+ */
+int32_t kore_thread_cond_signal(struct KoreThreadCond *p);
+
+/**
+ * # Safety
+ * Live initialized object at a stable address.
+ */
+int32_t kore_thread_cond_broadcast(struct KoreThreadCond *p);
+
+/**
+ * Initialize with default (null) attributes.
+ * # Safety
+ * Supply exclusive storage with no current users.
+ */
+int32_t kore_thread_rwlock_init(struct KoreThreadRwlock *p, const void *attr);
+
+/**
+ * # Safety
+ * Exclusive initialized object with no users or waiters.
+ */
+int32_t kore_thread_rwlock_destroy(struct KoreThreadRwlock *p);
+
+/**
+ * # Safety
+ * Live initialized object at a stable address.
+ */
+int32_t kore_thread_rwlock_rdlock(struct KoreThreadRwlock *p);
+
+/**
+ * # Safety
+ * Live initialized object at a stable address.
+ */
+int32_t kore_thread_rwlock_tryrdlock(struct KoreThreadRwlock *p);
+
+/**
+ * # Safety
+ * Live initialized object at a stable address.
+ */
+int32_t kore_thread_rwlock_wrlock(struct KoreThreadRwlock *p);
+
+/**
+ * # Safety
+ * Live initialized object at a stable address.
+ */
+int32_t kore_thread_rwlock_trywrlock(struct KoreThreadRwlock *p);
+
+/**
+ * # Safety
+ * Live initialized object at a stable address. Caller owns the lock.
+ */
+int32_t kore_thread_rwlock_unlock(struct KoreThreadRwlock *p);
+
+/**
+ * Prepare a callback as one of the native statically declared tasks. Queued
+ * means prepared, not executor admission. Rust founding must take/admit tokens.
+ * # Safety
+ * batch is live and exclusively accessed. out is aligned writable storage
+ * disjoint from batch and user. step/user remain valid until a terminal state
+ * is observed, even if the batch is moved or forgotten; forgetting a token is
+ * not cancellation. No concurrent accesses to unsynchronized user storage,
+ * retained callback-local pointers, unwind or longjmp. Handles name completion,
+ * not kernel authority, and never grant a task new capabilities.
+ */
+KoreStatus kore_task_prepare(struct KoreTaskBatch *batch,
+                             KoreTaskStep step,
+                             void *user,
+                             struct KoreTaskHandle *out);
+
+/**
+ * Acquire a completion witness. Pending never permits reclaiming user storage.
+ * Stale means the record was already released/reused, not that work was cancelled.
+ */
+KoreTaskState kore_task_poll(struct KoreTaskHandle handle);
+
+/**
+ * Release a terminal record. Pending refuses; stale copies cannot release a
+ * newer generation, including concurrent release/reuse. No native task is killed.
+ */
+KoreStatus kore_task_release(struct KoreTaskHandle handle);
+
+/**
+ * Start an independent native thread; return zero or a KORE_THREAD_E* code.
+ * Default attributes only. Lazily starts the process-lifetime controller.
+ * Uses the installed process allocator. A failed create leaves out unchanged
+ * and never retains the caller's argument. Calls block on native workers;
+ * they must not run inside an executor callback that owes sibling polls.
+ * # Safety
+ * out is aligned, writable and disjoint from callback storage. start/argument
+ * remain valid through callback termination, including after detach. The
+ * callback synchronizes shared data and must not unwind or longjmp across Rust.
+ * Its returned pointer must remain valid for the joining caller. No automatic
+ * cleanup unwinding is supplied for Rust/C++ stack objects; register explicit
+ * cleanup handlers. TLS teardown and deferred cancellation apply to managed
+ * threads created here. Custom stacks and asynchronous cancellation are refused.
+ */
+int32_t kore_thread_create(struct KoreThread **out,
+                           const struct KoreThreadAttr *attributes,
+                           KoreThreadStart start,
+                           void *argument);
+
+/**
+ * Join from any native worker. Success and ECANCELED consume the handle; other
+ * errors retain it for retry. A null result pointer discards the return value.
+ * Deferred cancellation of the joiner leaves the target handle joinable.
+ * A canceled target joins successfully with kore_thread_canceled() as its result.
+ * # Safety
+ * thread is a live uniquely owned handle from create, with no concurrent
+ * join/detach. result, when nonnull, is aligned, writable and disjoint from the
+ * handle. See create's callback and returned-pointer lifetime contracts.
+ * This is a cancellation point; see testcancel's no-stack-unwinding contract.
+ * Cancellation requests borrowing this handle must finish before join consumes it.
+ */
+int32_t kore_thread_join(struct KoreThread *thread, void **result);
+
+/**
+ * Relinquish joining. Success consumes the handle; the controller retains and
+ * reaps the native thread and its callback context after termination.
+ * # Safety
+ * thread is a live uniquely owned handle from create, with no concurrent
+ * join/detach. Caller-owned callback storage remains valid through termination.
+ */
+int32_t kore_thread_detach(struct KoreThread *thread);
+
+/**
+ * Request deferred cancellation. The target acts at testcancel, join or foreign
+ * futex wait. A disabled target retains the request. No asynchronous kill occurs.
+ * # Safety
+ * thread is a live handle. Borrowing cancel calls may run concurrently with one
+ * another, but must finish before a consuming join/detach can free the handle.
+ */
+int32_t kore_thread_cancel(struct KoreThread *thread);
+
+/**
+ * Return the comparison identity of a created thread before consuming
+ * its handle. Returns zero for null. This grants no lifecycle authority.
+ * # Safety
+ * A non-null handle is live and must not be joined or detached during this call.
+ */
+uint64_t kore_thread_handle_identity(const struct KoreThread *thread);
+
+/**
+ * A nonzero process-local thread identity, including on the main thread.
+ * This is a comparison token only. It conveys no join or cancellation rights.
+ * Returns zero if the identity space is exhausted.
+ */
+uint64_t kore_thread_identity(void);
+
+/**
+ * Create a process-local TLS key. No allocator; bounded to KEYS_MAX live keys.
+ * Deleted keys are generation-checked; reuse cannot expose an old TLS value.
+ * # Safety
+ * out is aligned writable storage. Destructor code remains valid until every
+ * possible invocation has finished, including concurrent delete/exit races.
+ */
+int32_t kore_thread_key_create(KoreThreadKey *out, KoreThreadDestructor destructor);
+
+/**
+ * Delete a key without invoking destructors. Values in other threads become
+ * inaccessible; callers retain responsibility for any associated allocations.
+ */
+int32_t kore_thread_key_delete(KoreThreadKey key);
+
+/**
+ * Set this managed native thread's value. Null suppresses its destructor.
+ * # Safety
+ * value and registered destructor obey the application's lifetime contract.
+ * The function retains this pointer until replacement, deletion or thread exit.
+ */
+int32_t kore_thread_setspecific(KoreThreadKey key, const void *value);
+
+/**
+ * Return this managed thread's value, or null for unset/stale/unmanaged keys.
+ */
+void *kore_thread_getspecific(KoreThreadKey key);
+
+/**
+ * Register a compiler TLS destructor in reverse-registration exit order.
+ * Returns EAGAIN for unmanaged threads or exhausted bounded registration space.
+ * # Safety
+ * argument and destructor code must remain valid until invoked on this thread.
+ * Destructors must return normally; they must not exit, unwind or longjmp.
+ */
+int32_t kore_thread_atexit(KoreThreadDestructor destructor, void *argument);
+
+/**
+ * Push a caller-owned cleanup handler. It runs on cancellation/explicit exit,
+ * or an executing pop; ordinary callback return does not invoke handlers.
+ * # Safety
+ * node is exclusive writable storage, not already linked, remaining at a stable
+ * address until popped or invoked. Handler and argument remain live throughout.
+ * Handlers must return normally and may not exit, unwind or longjmp.
+ */
+int32_t kore_thread_cleanup_push(struct KoreThreadCleanup *node,
+                                 KoreThreadDestructor call,
+                                 void *argument);
+
+/**
+ * Pop the most recent cleanup handler, optionally invoking it.
+ * # Safety
+ * node is the live top node returned by cleanup_push. Handler contract as above.
+ */
+int32_t kore_thread_cleanup_pop(struct KoreThreadCleanup *node, int32_t execute);
+
+/**
+ * Sentinel returned by joining a cooperatively canceled managed thread.
+ */
+void *kore_thread_canceled(void);
+
+/**
+ * Enable/disable deferred cancellation. Pending requests survive disable.
+ * Re-enabling does not itself cancel; the next cancellation point checks it.
+ * # Safety
+ * old_state is null or aligned writable output. Managed native threads only.
+ */
+int32_t kore_thread_setcancelstate(int32_t state, int32_t *old_state);
+
+/**
+ * Only deferred cancellation is supported. Asynchronous requests return ENOTSUP
+ * without changing state or output; arbitrary interruption would strand owners.
+ * # Safety
+ * old_type is null or aligned writable storage. Managed native threads only.
+ */
+int32_t kore_thread_setcanceltype(int32_t kind, int32_t *old_type);
+
+/**
+ * Act on a pending enabled cancellation request. No effect on unmanaged threads.
+ * # Safety
+ * This may terminate without unwinding caller stack frames. Only use from a
+ * foreign managed thread with explicit cleanup handlers for stack-owned resources;
+ * never cross live Rust RAII guards or executor callbacks at a cancellation point.
+ */
+void kore_thread_testcancel(void);
+
+/**
+ * Run cleanup handlers and TLS destructors, publish value, then exit this native
+ * thread. Joining reports success with value (including the cancellation sentinel).
+ * # Safety
+ * Must be called on a managed foreign thread, outside teardown. Does not unwind
+ * Rust/C++ stack objects. Cleanups and destructors must return normally. value
+ * remains valid for the joining caller. Never call from an executor callback.
+ */
+void kore_thread_exit(void *value);
+
+/**
+ * Read the native monotonic domain, in nanoseconds since boot.
+ * # Safety
+ * out is null or aligned writable storage for one KoreClockReading.
+ */
+KoreStatus kore_time_uptime(struct KoreClockReading *out);
+
+/**
+ * Read the native wall domain, in nanoseconds since the Unix epoch.
+ * # Safety
+ * out is null or aligned writable storage for one KoreClockReading.
+ */
+KoreStatus kore_time_wall(struct KoreClockReading *out);
+
+/**
+ * Suspend this callback program for relative nanoseconds on the native executor.
+ * Submission is asynchronous; return from the callback after Queued.
+ * # Safety
+ * ctx is this callback's exclusive live filesystem context.
+ */
+KoreStatus kore_time_sleep_for(struct KoreFsContext *ctx, uint64_t nanoseconds);
+
+/**
+ * Suspend until absolute monotonic nanoseconds; never pass wall-clock time.
+ * # Safety
+ * ctx is this callback's exclusive live filesystem context.
+ */
+KoreStatus kore_time_sleep_until(struct KoreFsContext *ctx, uint64_t nanoseconds);
+
+/**
+ * Cooperatively yield this callback program to the native executor.
+ * # Safety
+ * ctx is this callback's exclusive live filesystem context.
+ */
+KoreStatus kore_time_yield(struct KoreFsContext *ctx);
+
+#ifdef __cplusplus
+}  // extern "C"
+#endif  // __cplusplus
+
+#endif  /* KORE_H */

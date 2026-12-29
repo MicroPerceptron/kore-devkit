@@ -1,0 +1,3 @@
+-fno-llvm -fno-lld -OReleaseSmall -target x86_64-freestanding -mcpu=x86_64_v3 -fPIC -mno-red-zone
+--zig-lib-dir zig/lib --global-cache-dir zig/cache -femit-bin=sdk.o
+--dep kore -Mroot=examples/sdk.zig -Mkore=bindings/zig/kore.zig
