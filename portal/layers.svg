@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 330" fill="none">
+  <defs>
+    <linearGradient id="glass" x2="1" y2=".55">
+      <stop stop-color="#d4f7ff"/><stop offset="1" stop-color="#599aff"/>
+    </linearGradient>
+    <linearGradient id="lid" x2=".85" y2=".85">
+      <stop stop-color="#60bfff"/><stop offset=".52" stop-color="#286ef4"/>
+      <stop offset="1" stop-color="#1541bf"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#387ef5"/><stop offset=".5" stop-color="#1a52cc"/>
+      <stop offset=".5" stop-color="#0e3695"/><stop offset="1" stop-color="#102676"/>
+    </linearGradient>
+    <pattern id="grid" width="56" height="28" patternUnits="userSpaceOnUse">
+      <path d="M0 0 56 28 M0 28 56 0" stroke="#6190e5" stroke-width=".7"/>
+    </pattern>
+    <radialGradient id="fade"><stop stop-color="white"/><stop offset="1"/></radialGradient>
+    <mask id="mask"><ellipse cx="260" cy="182" rx="260" ry="155" fill="url(#fade)"/></mask>
+    <path id="plate" d="M-134 -6 -12 -67 Q0 -73 12 -67 L134 -6 Q146 0 134 6 L12 67 Q0 73 -12 67 L-134 6 Q-146 0 -134 -6"/>
+    <path id="side" fill="url(#edge)" d="M-140 0v13q0 3 6 6l122 61q12 6 24 0l122 -61q6 -3 6 -6V0z"/>
+    <g id="pins" stroke="#92dfff" stroke-width="4">
+      <path d="M-117 19v7m9 -2.5v7m9 -2.5v7m9 -2.5v7m9 -2.5v7m9 -2.5v7m9 -2.5v7m9 -2.5v7m9 -2.5v7m9 -2.5v7m9 -2.5v7"/>
+    </g>
+    <g id="wires" stroke="#709bea" stroke-width="1.6">
+      <path d="M-105 20 -168 -11h-36l-32 -16M-111 35l-57 -29h-58M-100 50h-45l-59 30M-90 63h-54l-34 17v19"/>
+      <g stroke-width="2">
+        <circle cx="-236" cy="-27" r="4"/><circle cx="-230" cy="6" r="4"/>
+        <circle cx="-208" cy="82" r="4"/><circle cx="-178" cy="103" r="4"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="520" height="330" fill="url(#grid)" mask="url(#mask)" opacity=".55"/>
+  <g transform="translate(260 219)">
+    <use href="#plate" y="27" fill="#2563eb" opacity=".12"/>
+    <use href="#wires" y="-15"/><use href="#wires" transform="scale(-1 1) translate(0 -15)"/>
+    <use href="#side"/><use href="#pins"/><use href="#pins" transform="scale(-1 1)"/>
+    <use href="#plate" fill="url(#glass)" stroke="#438af8"/>
+    <use href="#plate" transform="scale(.83)" fill="#2160db"/>
+    <path d="M-124 0V-125M124 0V-125M0 61V-66" stroke="#4785ea" stroke-dasharray="4 4"/>
+    <g transform="translate(0 -65)">
+      <use href="#side" opacity=".74"/>
+      <use href="#plate" fill="url(#glass)" stroke="#4087f2"/>
+      <use href="#plate" transform="scale(.86)" stroke="white" stroke-width="2"/>
+      <use href="#plate" transform="scale(.74)" fill="#2364ef" opacity=".55"/>
+      <path d="M-57 48l30 15m-43 -22 7 3" stroke="#95ffff" stroke-width="4"/>
+    </g>
+    <g transform="translate(0 -129)">
+      <use href="#side"/><use href="#plate" fill="url(#lid)" stroke="#8adfff" stroke-width="1.6"/>
+      <use href="#plate" transform="scale(.89)" stroke="#c7ebff" opacity=".55"/>
+      <path d="M-40 -43h22v86h-22zm30 43 32 -43h26L15 0l33 43H22z" transform="matrix(.77 -.385 .77 .385 0 0)" fill="white"/>
+      <circle cx="0" cy="66" r="3.5" fill="#81ffff"/>
+    </g>
+    <path d="M-181 -136h18m-9 -9v18M165 -91h18m-9 -9v18M186 -98h8m-4 -4v8" stroke="#4884f2" stroke-width="2.5"/>
+  </g>
+</svg>

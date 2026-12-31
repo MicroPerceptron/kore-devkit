@@ -10,3 +10,6 @@ __pycache__/
 *.wasm
 *.zip
 .DS_Store
+
+/site/
+/.venv/
