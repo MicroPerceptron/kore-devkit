@@ -7,6 +7,10 @@ and a [Spica skill](SKILL.md).
 
 **SDK 0.1.0 · Core ABI 2** · [Compatibility](docs/availability.md) · [Changes](CHANGELOG.md)
 
+Browse the [developer portal][portal] for searchable guides, examples and source downloads.
+
+[portal]: https://microperceptron.github.io/kore-devkit/
+
 ## Run your first program
 
 Use a writable copy of the devkit on x86-64-v3 Kore. The

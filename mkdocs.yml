@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: MPL-2.0
+site_name: Kore Devkit
+site_url: https://microperceptron.github.io/kore-devkit/
+site_description: Build native C, C++ and Zig applications on Kore.
+docs_dir: portal
+strict: true
+hooks:
+  - tools/portal.py
+theme:
+  name: material
+  font: false
+  logo: mark.svg
+  favicon: mark.svg
+  features:
+    - navigation.tabs
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - content.code.copy
+  palette:
+    - scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+extra_css: [theme.css]
+plugins:
+  - search
+markdown_extensions:
+  - tables
+  - md_in_html
+  - attr_list
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+validation:
+  links:
+    anchors: warn
+    unrecognized_links: warn
+not_in_nav: |
+  /examples/
+  /include/
+  /bindings/
+nav:
+  - Overview: index.md
+  - Get started:
+      - First program: start.md
+      - Toolchain: docs/toolchain.md
+      - Hosted C++20: docs/hosted-cpp.md
+      - Freestanding C++17: docs/cpp.md
+      - Zig bindings: docs/zig.md
+  - Guides:
+      - Core APIs: docs/core.md
+      - Files and directories: docs/files.md
+      - Environment: docs/environment.md
+      - C library and POSIX: docs/posix.md
+      - Dynamic libraries: docs/libraries.md
+      - Parallel work and math: docs/compute.md
+      - Devices and VIO: docs/devices.md
+      - Resident model: docs/vlm.md
+  - API reference:
+      - C headers: docs/api.md
+      - Availability: docs/availability.md
+  - Spica: docs/spica.md
+  - Downloads:
+      - Source and documentation: downloads.md
+      - Versioning: docs/releases.md
+      - Changelog: CHANGELOG.md
+  - GitHub ↗: https://github.com/MicroPerceptron/kore-devkit

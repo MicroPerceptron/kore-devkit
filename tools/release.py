@@ -12,6 +12,9 @@ from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 MAINTAINER_FILES = {
+    'mkdocs.yml', 'portal/index.md', 'portal/downloads.md', 'portal/mark.svg', 'portal/layers.svg',
+    'portal/theme.css', 'tools/portal.py', 'tools/portal-requirements.txt',
+    'tools/portal.md', 'tools/check_portal.py',
     '.github/workflows/check.yml', '.gitignore', 'tools/zig_bindings.py',
     'tools/release-files.txt', 'tools/release.py', 'tools/test_release.py',
 }
